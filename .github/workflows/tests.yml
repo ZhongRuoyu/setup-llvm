@@ -38,6 +38,15 @@ jobs:
           - 23
           - ""
         # Earlier versions of LLVM do not have official builds for Ubuntu 26.04.
+        include:
+          - os: ubuntu-24.04
+            llvm-version: 19
+          - os: ubuntu-24.04-arm
+            llvm-version: 19
+          - os: ubuntu-24.04
+            llvm-version: 20
+          - os: ubuntu-24.04-arm
+            llvm-version: 20
         exclude:
           - os: ubuntu-latest
             llvm-version: 19
