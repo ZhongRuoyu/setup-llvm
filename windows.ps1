@@ -119,9 +119,13 @@ function Install-LLVMFromChocolatey {
 
   Write-Host "Trying LLVM $version from Chocolatey..."
   $incremented_version = [int]$version + 1
-  $version_full = (
-    Invoke-RestMethod "https://community.chocolatey.org/api/v2/Packages()?`$filter=(Id eq 'llvm') and (IsPrerelease eq false) and (Version ge '$version') and (Version lt '$incremented_version')"
-  ).properties.Version |
+  $url = "https://community.chocolatey.org/api/v2/Packages()?`$filter=(Id eq 'llvm') and (IsPrerelease eq false) and (Version ge '$version') and (Version lt '$incremented_version')"
+  $versions = while ($url) {
+    $feed = ([xml](Invoke-WebRequest $url).Content).feed
+    $feed.entry.properties.Version
+    $url = ($feed.link | Where-Object { $_.rel -eq "next" }).href
+  }
+  $version_full = $versions |
   Sort-Object -Descending { [version] $_ } |
   Select-Object -First 1
   if (!$version_full) {
