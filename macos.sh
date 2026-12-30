@@ -5,10 +5,8 @@ set -eux
 LLVM_PATH=""
 
 current_llvm_stable() {
-  # HACK: We don't want to add a dependency on jq just for this, so we use sed
-  # to extract the version number from the JSON output.
   HOMEBREW_NO_AUTO_UPDATE="" brew info --json llvm |
-    sed -En 's/.*"stable"[[:space:]]*:[[:space:]]*"([0-9]+)(\.[0-9]+)*".*/\1/p'
+    jq --exit-status --raw-output '.[0].versions.stable | split(".")[0]'
 }
 
 install_llvm() {
